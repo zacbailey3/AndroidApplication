@@ -1,0 +1,28 @@
+package com.example.myapplication.data.dao;
+
+import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.Update;
+import androidx.room.Delete;
+import androidx.room.Query;
+
+import com.example.myapplication.data.entity.Vacation;
+
+import java.util.List;
+
+@Dao
+public interface VacationDAO {
+
+    @Insert
+    void insert(Vacation vacation);
+
+    @Update
+    void update(Vacation vacation);
+
+    @Delete
+    void delete(Vacation vacation);
+
+    @Query("SELECT * FROM vacations")
+    List<Vacation> getAllVacations();
+
+}
