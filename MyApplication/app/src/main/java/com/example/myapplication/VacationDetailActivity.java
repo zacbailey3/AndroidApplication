@@ -2,11 +2,50 @@ package com.example.myapplication;
 
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.room.Room;
+
+import com.example.myapplication.data.database.AppDatabase;
+import com.example.myapplication.data.entity.Vacation;
 
 public class VacationDetailActivity extends AppCompatActivity {
+
+    private EditText editTitle;
+    private EditText editHotel;
+    private EditText editStartDate;
+    private EditText editEndDate;
+    private Button buttonSave;
+    private AppDatabase db;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_vacation_detail);
+
+        editTitle = findViewById(R.id.editTitle);
+        editHotel = findViewById(R.id.editHotel);
+        editStartDate = findViewById(R.id.editStartDate);
+        editEndDate = findViewById(R.id.editEndDate);
+        buttonSave = findViewById(R.id.buttonSave);
+
+        db = Room.databaseBuilder(getApplicationContext(), AppDatabase.class, "vacation_database")
+                .allowMainThreadQueries()
+                .build();
+
+        buttonSave.setOnClickListener(v -> {
+            String title = editTitle.getText().toString().trim();
+            String hotel = editHotel.getText().toString().trim();
+            String startDate = editStartDate.getText().toString().trim();
+            String endDate = editEndDate.getText().toString().trim();
+
+            Vacation vacation = new Vacation(title, hotel, startDate, endDate);
+            db.vacationDAO().insert(vacation);
+
+            Toast.makeText(VacationDetailActivity.this, "Vacation saved", Toast.LENGTH_SHORT).show();
+            finish();
+        });
     }
 }
