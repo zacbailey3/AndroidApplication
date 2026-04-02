@@ -8,7 +8,7 @@ import com.example.myapplication.data.dao.VacationDAO;
 import com.example.myapplication.data.entity.Excursion;
 import com.example.myapplication.data.entity.Vacation;
 
-@Database(entities = {Vacation.class, Excursion.class}, version = 1)
+@Database(entities = {Vacation.class, Excursion.class}, version = 1, exportSchema = false)
 
 public abstract class AppDatabase extends RoomDatabase {
     public abstract VacationDAO vacationDAO();
