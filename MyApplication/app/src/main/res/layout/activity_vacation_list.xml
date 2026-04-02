@@ -19,9 +19,11 @@
         android:layout_height="wrap_content"
         android:text="Add Vacation"/>
 
-    <Button
-        android:layout_width="wrap_content"
+    <ListView
+        android:id="@+id/vacationListView"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Test Button" />
+        android:layout_marginTop="16dp" />
+
 
 </LinearLayout>

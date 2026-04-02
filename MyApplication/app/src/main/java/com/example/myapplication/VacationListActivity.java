@@ -1,35 +1,69 @@
 package com.example.myapplication;
 
-import android.content.Intent;
 import android.os.Bundle;
+import android.content.Intent;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ListView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.room.Room;
+
+import com.example.myapplication.data.database.AppDatabase;
+import com.example.myapplication.data.entity.Vacation;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class VacationListActivity extends AppCompatActivity {
+
+    private Button addButton;
+    private ListView vacationListView;
+    private AppDatabase db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        // Connect this activity to your XML layout
         setContentView(R.layout.activity_vacation_list);
 
-        // Find the button from XML
-        Button addButton = findViewById(R.id.buttonAddVacation);
+        addButton = findViewById(R.id.buttonAddVacation);
+        vacationListView = findViewById(R.id.vacationListView);
 
-        // Set what happens when button is clicked
+        db = Room.databaseBuilder(getApplicationContext(),
+                        AppDatabase.class, "vacation_database")
+                .allowMainThreadQueries()
+                .build();
+
         addButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
-                // Create intent to open new screen
                 Intent intent = new Intent(VacationListActivity.this, VacationDetailActivity.class);
-
-                // Start the new activity
                 startActivity(intent);
             }
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadVacations();
+    }
+
+    private void loadVacations() {
+        List<Vacation> vacations = db.vacationDAO().getAllVacations();
+        List<String> vacationDisplayList = new ArrayList<>();
+
+        for (Vacation vacation : vacations) {
+            vacationDisplayList.add(vacation.getTitle() + " - " + vacation.getHotel());
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_list_item_1,
+                vacationDisplayList
+        );
+
+        vacationListView.setAdapter(adapter);
     }
 }
