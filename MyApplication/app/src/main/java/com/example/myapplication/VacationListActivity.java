@@ -1,7 +1,7 @@
 package com.example.myapplication;
 
-import android.os.Bundle;
 import android.content.Intent;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -21,6 +21,8 @@ public class VacationListActivity extends AppCompatActivity {
     private Button addButton;
     private ListView vacationListView;
     private AppDatabase db;
+    private List<Vacation> vacationObjects;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +44,19 @@ public class VacationListActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
+        vacationListView.setOnItemClickListener((parent, view, position, id) -> {
+            Vacation selectedVacation = vacationObjects.get(position);
+
+            Intent intent = new Intent(VacationListActivity.this, VacationDetailActivity.class);
+            intent.putExtra("vacationId", selectedVacation.getId());
+            intent.putExtra("title", selectedVacation.getTitle());
+            intent.putExtra("hotel", selectedVacation.getHotel());
+            intent.putExtra("startDate", selectedVacation.getStartDate());
+            intent.putExtra("endDate", selectedVacation.getEndDate());
+
+            startActivity(intent);
+        });
     }
 
     @Override
@@ -51,10 +66,10 @@ public class VacationListActivity extends AppCompatActivity {
     }
 
     private void loadVacations() {
-        List<Vacation> vacations = db.vacationDAO().getAllVacations();
+        vacationObjects = db.vacationDAO().getAllVacations();
         List<String> vacationDisplayList = new ArrayList<>();
 
-        for (Vacation vacation : vacations) {
+        for (Vacation vacation : vacationObjects) {
             vacationDisplayList.add(vacation.getTitle() + " - " + vacation.getHotel());
         }
 

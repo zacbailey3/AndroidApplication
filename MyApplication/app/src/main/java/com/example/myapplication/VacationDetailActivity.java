@@ -31,20 +31,40 @@ public class VacationDetailActivity extends AppCompatActivity {
         editEndDate = findViewById(R.id.editEndDate);
         buttonSave = findViewById(R.id.buttonSave);
 
+        int vacationId = getIntent().getIntExtra("vacationId", -1);
+        String title = getIntent().getStringExtra("title");
+        String hotel = getIntent().getStringExtra("hotel");
+        String startDate = getIntent().getStringExtra("startDate");
+        String endDate = getIntent().getStringExtra("endDate");
+
+        if (vacationId != -1) {
+            editTitle.setText(title);
+            editHotel.setText(hotel);
+            editStartDate.setText(startDate);
+            editEndDate.setText(endDate);
+        }
+
         db = Room.databaseBuilder(getApplicationContext(), AppDatabase.class, "vacation_database")
                 .allowMainThreadQueries()
                 .build();
 
         buttonSave.setOnClickListener(v -> {
-            String title = editTitle.getText().toString().trim();
-            String hotel = editHotel.getText().toString().trim();
-            String startDate = editStartDate.getText().toString().trim();
-            String endDate = editEndDate.getText().toString().trim();
+            String updatedTitle = editTitle.getText().toString().trim();
+            String updatedHotel = editHotel.getText().toString().trim();
+            String updatedStartDate = editStartDate.getText().toString().trim();
+            String updatedEndDate = editEndDate.getText().toString().trim();
 
-            Vacation vacation = new Vacation(title, hotel, startDate, endDate);
-            db.vacationDAO().insert(vacation);
+            if (vacationId == -1) {
+                Vacation vacation = new Vacation(updatedTitle, updatedHotel, updatedStartDate, updatedEndDate);
+                db.vacationDAO().insert(vacation);
+                Toast.makeText(VacationDetailActivity.this, "Vacation saved", Toast.LENGTH_SHORT).show();
+            } else {
+                Vacation vacation = new Vacation(updatedTitle, updatedHotel, updatedStartDate, updatedEndDate);
+                vacation.setId(vacationId);
+                db.vacationDAO().update(vacation);
+                Toast.makeText(VacationDetailActivity.this, "Vacation updated", Toast.LENGTH_SHORT).show();
+            }
 
-            Toast.makeText(VacationDetailActivity.this, "Vacation saved", Toast.LENGTH_SHORT).show();
             finish();
         });
     }
