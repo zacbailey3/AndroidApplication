@@ -25,4 +25,7 @@ public interface ExcursionDAO {
     @Query("SELECT * FROM excursions WHERE vacationId = :vacationId")
     List<Excursion> getExcursionsForVacation(int vacationId);
 
+    @Query("SELECT COUNT(*) FROM excursions WHERE vacationId = :vacationId")
+    int getExcursionCountForVacation(int vacationId);
+
 }

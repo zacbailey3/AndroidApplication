@@ -75,6 +75,16 @@ public class VacationDetailActivity extends AppCompatActivity {
         //delete vacay logic
         buttonDelete.setOnClickListener(v -> {
             if (vacationId != -1) {
+
+                int excursionCount = db.excursionDAO().getExcursionCountForVacation(vacationId);
+
+                if (excursionCount > 0) {
+                    Toast.makeText(VacationDetailActivity.this,
+                            "Cannot delete vacation with associated excursions",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+
                 Vacation vacation = new Vacation(
                         editTitle.getText().toString().trim(),
                         editHotel.getText().toString().trim(),
