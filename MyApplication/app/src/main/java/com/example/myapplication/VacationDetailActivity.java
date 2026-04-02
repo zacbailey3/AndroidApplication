@@ -19,6 +19,8 @@ public class VacationDetailActivity extends AppCompatActivity {
     private EditText editEndDate;
     private Button buttonSave;
     private AppDatabase db;
+    private Button buttonDelete;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,6 +32,7 @@ public class VacationDetailActivity extends AppCompatActivity {
         editStartDate = findViewById(R.id.editStartDate);
         editEndDate = findViewById(R.id.editEndDate);
         buttonSave = findViewById(R.id.buttonSave);
+        buttonDelete = findViewById(R.id.buttonDelete);
 
         int vacationId = getIntent().getIntExtra("vacationId", -1);
         String title = getIntent().getStringExtra("title");
@@ -48,6 +51,7 @@ public class VacationDetailActivity extends AppCompatActivity {
                 .allowMainThreadQueries()
                 .build();
 
+        //Save button logic
         buttonSave.setOnClickListener(v -> {
             String updatedTitle = editTitle.getText().toString().trim();
             String updatedHotel = editHotel.getText().toString().trim();
@@ -66,6 +70,24 @@ public class VacationDetailActivity extends AppCompatActivity {
             }
 
             finish();
+        });
+
+        //delete vacay logic
+        buttonDelete.setOnClickListener(v -> {
+            if (vacationId != -1) {
+                Vacation vacation = new Vacation(
+                        editTitle.getText().toString().trim(),
+                        editHotel.getText().toString().trim(),
+                        editStartDate.getText().toString().trim(),
+                        editEndDate.getText().toString().trim()
+                );
+                vacation.setId(vacationId);
+
+                db.vacationDAO().delete(vacation);
+
+                Toast.makeText(VacationDetailActivity.this, "Vacation deleted", Toast.LENGTH_SHORT).show();
+                finish();
+            }
         });
     }
 }
