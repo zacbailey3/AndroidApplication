@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
+import android.content.Intent;
 
 import androidx.room.Room;
 
@@ -20,6 +21,7 @@ public class VacationDetailActivity extends AppCompatActivity {
     private Button buttonSave;
     private AppDatabase db;
     private Button buttonDelete;
+    private Button buttonViewExcursions;
 
 
     @Override
@@ -33,6 +35,7 @@ public class VacationDetailActivity extends AppCompatActivity {
         editEndDate = findViewById(R.id.editEndDate);
         buttonSave = findViewById(R.id.buttonSave);
         buttonDelete = findViewById(R.id.buttonDelete);
+        buttonViewExcursions = findViewById(R.id.buttonViewExcursions);
 
         int vacationId = getIntent().getIntExtra("vacationId", -1);
         String title = getIntent().getStringExtra("title");
@@ -97,6 +100,18 @@ public class VacationDetailActivity extends AppCompatActivity {
 
                 Toast.makeText(VacationDetailActivity.this, "Vacation deleted", Toast.LENGTH_SHORT).show();
                 finish();
+            }
+        });
+        //excursion button logic
+        buttonViewExcursions.setOnClickListener(v -> {
+            if (vacationId != -1) {
+                Intent intent = new Intent(VacationDetailActivity.this, ExcursionListActivity.class);
+                intent.putExtra("vacationId", vacationId);
+                startActivity(intent);
+            } else {
+                Toast.makeText(VacationDetailActivity.this,
+                        "Save the vacation before adding excursions",
+                        Toast.LENGTH_SHORT).show();
             }
         });
     }

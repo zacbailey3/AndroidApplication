@@ -54,4 +54,11 @@
         android:text="Delete"
         android:layout_marginTop="8dp" />
 
+    <Button
+        android:id="@+id/buttonViewExcursions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="View Excursions"
+        android:layout_marginTop="8dp" />
+
 </LinearLayout>
