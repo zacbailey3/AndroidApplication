@@ -27,6 +27,8 @@
 
         <activity android:name=".ExcursionListActivity" />
 
+        <activity android:name=".ExcursionDetailActivity" />
+
 
     </application>
 
