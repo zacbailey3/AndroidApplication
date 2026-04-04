@@ -5,11 +5,17 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.room.Room;
 
 import com.example.myapplication.data.database.AppDatabase;
 import com.example.myapplication.data.entity.Excursion;
+import com.example.myapplication.data.entity.Vacation;
 
 public class ExcursionDetailActivity extends AppCompatActivity {
 
@@ -52,6 +58,25 @@ public class ExcursionDetailActivity extends AppCompatActivity {
             String updatedTitle = editExcursionTitle.getText().toString().trim();
             String updatedDate = editExcursionDate.getText().toString().trim();
 
+            if (updatedTitle.isEmpty() || updatedDate.isEmpty()) {
+                Toast.makeText(ExcursionDetailActivity.this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            Vacation vacation = db.vacationDAO().getVacationById(vacationId);
+
+            if (vacation == null) {
+                Toast.makeText(ExcursionDetailActivity.this, "Associated vacation not found", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (!isDateWithinVacation(updatedDate, vacation.getStartDate(), vacation.getEndDate())) {
+                Toast.makeText(ExcursionDetailActivity.this,
+                        "Excursion date must be within the vacation dates (MM/dd/yyyy)",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+
             if (excursionId == -1) {
                 Excursion excursion = new Excursion(updatedTitle, updatedDate, vacationId);
                 db.excursionDAO().insert(excursion);
@@ -81,6 +106,23 @@ public class ExcursionDetailActivity extends AppCompatActivity {
                 finish();
             }
         });
-
     }
+
+    private boolean isDateWithinVacation(String excursionDate, String vacationStart, String vacationEnd) {
+        SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+        sdf.setLenient(false);
+
+        try {
+            Date excursion = sdf.parse(excursionDate);
+            Date start = sdf.parse(vacationStart);
+            Date end = sdf.parse(vacationEnd);
+
+            return excursion != null && start != null && end != null &&
+                    !excursion.before(start) && !excursion.after(end);
+
+        } catch (ParseException e) {
+            return false;
+        }
+    }
+
 }
