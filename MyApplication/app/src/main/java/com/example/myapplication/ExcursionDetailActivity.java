@@ -18,6 +18,8 @@ public class ExcursionDetailActivity extends AppCompatActivity {
     private Button buttonSaveExcursion;
     private AppDatabase db;
     private int vacationId;
+    private Button buttonDeleteExcursion;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,6 +29,7 @@ public class ExcursionDetailActivity extends AppCompatActivity {
         editExcursionTitle = findViewById(R.id.editExcursionTitle);
         editExcursionDate = findViewById(R.id.editExcursionDate);
         buttonSaveExcursion = findViewById(R.id.buttonSaveExcursion);
+        buttonDeleteExcursion = findViewById(R.id.buttonDeleteExcursion);
 
         vacationId = getIntent().getIntExtra("vacationId", -1);
 
@@ -61,6 +64,22 @@ public class ExcursionDetailActivity extends AppCompatActivity {
             }
 
             finish();
+        });
+
+        buttonDeleteExcursion.setOnClickListener(v -> {
+            if (excursionId != -1) {
+                Excursion excursion = new Excursion(
+                        editExcursionTitle.getText().toString().trim(),
+                        editExcursionDate.getText().toString().trim(),
+                        vacationId
+                );
+                excursion.setId(excursionId);
+
+                db.excursionDAO().delete(excursion);
+
+                Toast.makeText(ExcursionDetailActivity.this, "Excursion deleted", Toast.LENGTH_SHORT).show();
+                finish();
+            }
         });
 
     }

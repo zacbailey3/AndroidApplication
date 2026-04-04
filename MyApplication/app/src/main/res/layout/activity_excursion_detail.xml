@@ -33,4 +33,12 @@
         android:text="Save Excursion"
         android:layout_marginTop="16dp"/>
 
+    <Button
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:id="@+id/buttonDeleteExcursion"
+        android:text="Delete Excursion"
+        android:layout_marginTop="8dp" />
+
+
 </LinearLayout>
