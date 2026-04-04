@@ -35,15 +35,33 @@ public class ExcursionDetailActivity extends AppCompatActivity {
                 .allowMainThreadQueries()
                 .build();
 
+        //excursion data
+        int excursionId = getIntent().getIntExtra("excursionId", -1);
+        String title = getIntent().getStringExtra("title");
+        String date = getIntent().getStringExtra("date");
+
+        if (excursionId != -1) {
+            editExcursionTitle.setText(title);
+            editExcursionDate.setText(date);
+        }
+
         buttonSaveExcursion.setOnClickListener(v -> {
-            String title = editExcursionTitle.getText().toString().trim();
-            String date = editExcursionDate.getText().toString().trim();
+            String updatedTitle = editExcursionTitle.getText().toString().trim();
+            String updatedDate = editExcursionDate.getText().toString().trim();
 
-            Excursion excursion = new Excursion(title, date, vacationId);
-            db.excursionDAO().insert(excursion);
+            if (excursionId == -1) {
+                Excursion excursion = new Excursion(updatedTitle, updatedDate, vacationId);
+                db.excursionDAO().insert(excursion);
+                Toast.makeText(ExcursionDetailActivity.this, "Excursion saved", Toast.LENGTH_SHORT).show();
+            } else {
+                Excursion excursion = new Excursion(updatedTitle, updatedDate, vacationId);
+                excursion.setId(excursionId);
+                db.excursionDAO().update(excursion);
+                Toast.makeText(ExcursionDetailActivity.this, "Excursion updated", Toast.LENGTH_SHORT).show();
+            }
 
-            Toast.makeText(ExcursionDetailActivity.this, "Excursion saved", Toast.LENGTH_SHORT).show();
             finish();
         });
+
     }
 }

@@ -43,6 +43,19 @@ public class ExcursionListActivity extends AppCompatActivity {
             intent.putExtra("vacationId", vacationId);
             startActivity(intent);
         });
+
+        //Make excursion items clickable
+        excursionListView.setOnItemClickListener((parent, view, position, id) -> {
+            Excursion selectedExcursion = excursionObjects.get(position);
+
+            Intent intent = new Intent(ExcursionListActivity.this, ExcursionDetailActivity.class);
+            intent.putExtra("excursionId", selectedExcursion.getId());
+            intent.putExtra("title", selectedExcursion.getTitle());
+            intent.putExtra("date", selectedExcursion.getDate());
+            intent.putExtra("vacationId", selectedExcursion.getVacationId());
+
+            startActivity(intent);
+        });
     }
 
     @Override
