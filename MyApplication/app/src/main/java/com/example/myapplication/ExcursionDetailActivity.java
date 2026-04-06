@@ -4,6 +4,10 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -25,6 +29,7 @@ public class ExcursionDetailActivity extends AppCompatActivity {
     private AppDatabase db;
     private int vacationId;
     private Button buttonDeleteExcursion;
+    private Button buttonExcursionAlert;
 
 
     @Override
@@ -36,6 +41,7 @@ public class ExcursionDetailActivity extends AppCompatActivity {
         editExcursionDate = findViewById(R.id.editExcursionDate);
         buttonSaveExcursion = findViewById(R.id.buttonSaveExcursion);
         buttonDeleteExcursion = findViewById(R.id.buttonDeleteExcursion);
+        buttonExcursionAlert = findViewById(R.id.buttonExcursionAlert);
 
         vacationId = getIntent().getIntExtra("vacationId", -1);
 
@@ -106,6 +112,16 @@ public class ExcursionDetailActivity extends AppCompatActivity {
                 finish();
             }
         });
+
+        //excursion button logic
+        buttonExcursionAlert.setOnClickListener(v -> {
+            String titleText = editExcursionTitle.getText().toString().trim();
+            String dateText = editExcursionDate.getText().toString().trim();
+
+            int requestCode = excursionId != -1 ? excursionId + 3000 : vacationId + 3000;
+
+            scheduleExcursionAlert(dateText, titleText + " is happening today", requestCode);
+        });
     }
 
     private boolean isDateWithinVacation(String excursionDate, String vacationStart, String vacationEnd) {
@@ -122,6 +138,36 @@ public class ExcursionDetailActivity extends AppCompatActivity {
 
         } catch (ParseException e) {
             return false;
+        }
+    }
+
+    //excursion alert helper
+    private void scheduleExcursionAlert(String dateText, String message, int requestCode) {
+        SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+        sdf.setLenient(false);
+
+        try {
+            Date alertDate = sdf.parse(dateText);
+            if (alertDate == null) return;
+
+            Intent intent = new Intent(ExcursionDetailActivity.this, MyReceiver.class);
+            intent.putExtra("message", message);
+
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                    ExcursionDetailActivity.this,
+                    requestCode,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+
+            AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (alarmManager != null) {
+                alarmManager.set(AlarmManager.RTC_WAKEUP, alertDate.getTime(), pendingIntent);
+                Toast.makeText(this, "Excursion alert set", Toast.LENGTH_SHORT).show();
+            }
+
+        } catch (ParseException e) {
+            Toast.makeText(this, "Invalid date format. Use MM/dd/yyyy", Toast.LENGTH_LONG).show();
         }
     }
 

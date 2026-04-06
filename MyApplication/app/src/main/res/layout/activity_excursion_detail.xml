@@ -40,5 +40,11 @@
         android:text="Delete Excursion"
         android:layout_marginTop="8dp" />
 
+    <Button
+        android:id="@+id/buttonExcursionAlert"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Set Excursion Alert"
+        android:layout_marginTop="8dp" />
 
 </LinearLayout>
