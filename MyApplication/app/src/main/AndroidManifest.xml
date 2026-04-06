@@ -13,9 +13,13 @@
         android:theme="@style/Theme.MyApplication">
 
         <activity android:name=".MainActivity" />
+        <activity android:name=".VacationListActivity" />
+        <activity android:name=".VacationDetailActivity" />
+        <activity android:name=".ExcursionListActivity" />
+        <activity android:name=".ExcursionDetailActivity" />
 
         <activity
-            android:name=".VacationListActivity"
+            android:name=".HomeActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -23,14 +27,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".VacationDetailActivity" />
-
-        <activity android:name=".ExcursionListActivity" />
-
-        <activity android:name=".ExcursionDetailActivity" />
-
         <receiver android:name=".MyReceiver" android:exported="false" />
-
 
     </application>
 
