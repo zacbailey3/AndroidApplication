@@ -27,6 +27,7 @@ public class VacationDetailActivity extends AppCompatActivity {
     private AppDatabase db;
     private Button buttonDelete;
     private Button buttonViewExcursions;
+    private Button buttonShare;
 
 
     @Override
@@ -41,6 +42,7 @@ public class VacationDetailActivity extends AppCompatActivity {
         buttonSave = findViewById(R.id.buttonSave);
         buttonDelete = findViewById(R.id.buttonDelete);
         buttonViewExcursions = findViewById(R.id.buttonViewExcursions);
+        buttonShare = findViewById(R.id.buttonShare);
 
         int vacationId = getIntent().getIntExtra("vacationId", -1);
         String title = getIntent().getStringExtra("title");
@@ -140,6 +142,21 @@ public class VacationDetailActivity extends AppCompatActivity {
                         "Save the vacation before adding excursions",
                         Toast.LENGTH_SHORT).show();
             }
+        });
+
+        //share button logic
+        buttonShare.setOnClickListener(v -> {
+            String shareText =
+                    "Vacation Title: " + editTitle.getText().toString().trim() + "\n" +
+                            "Hotel: " + editHotel.getText().toString().trim() + "\n" +
+                            "Start Date: " + editStartDate.getText().toString().trim() + "\n" +
+                            "End Date: " + editEndDate.getText().toString().trim();
+
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("text/plain");
+            shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+
+            startActivity(Intent.createChooser(shareIntent, "Share vacation details"));
         });
     }
 
