@@ -9,6 +9,11 @@ import android.content.Intent;
 
 import androidx.room.Room;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 import com.example.myapplication.data.database.AppDatabase;
 import com.example.myapplication.data.entity.Vacation;
 
@@ -61,6 +66,26 @@ public class VacationDetailActivity extends AppCompatActivity {
             String updatedStartDate = editStartDate.getText().toString().trim();
             String updatedEndDate = editEndDate.getText().toString().trim();
 
+            //vacation date validation
+            if (updatedTitle.isEmpty() || updatedHotel.isEmpty() || updatedStartDate.isEmpty() || updatedEndDate.isEmpty()) {
+                Toast.makeText(VacationDetailActivity.this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (!isValidDate(updatedStartDate) || !isValidDate(updatedEndDate)) {
+                Toast.makeText(VacationDetailActivity.this,
+                        "Dates must be in MM/dd/yyyy format",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            if (!isEndDateAfterOrEqualStartDate(updatedStartDate, updatedEndDate)) {
+                Toast.makeText(VacationDetailActivity.this,
+                        "End date must be after or equal to start date",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+
             if (vacationId == -1) {
                 Vacation vacation = new Vacation(updatedTitle, updatedHotel, updatedStartDate, updatedEndDate);
                 db.vacationDAO().insert(vacation);
@@ -77,8 +102,8 @@ public class VacationDetailActivity extends AppCompatActivity {
 
         //delete vacay logic
         buttonDelete.setOnClickListener(v -> {
-            if (vacationId != -1) {
 
+            if (vacationId != -1) {
                 int excursionCount = db.excursionDAO().getExcursionCountForVacation(vacationId);
 
                 if (excursionCount > 0) {
@@ -101,6 +126,8 @@ public class VacationDetailActivity extends AppCompatActivity {
                 Toast.makeText(VacationDetailActivity.this, "Vacation deleted", Toast.LENGTH_SHORT).show();
                 finish();
             }
+
+
         });
         //excursion button logic
         buttonViewExcursions.setOnClickListener(v -> {
@@ -115,4 +142,31 @@ public class VacationDetailActivity extends AppCompatActivity {
             }
         });
     }
+
+    private boolean isValidDate(String dateText) {
+        SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+        sdf.setLenient(false);
+
+        try {
+            Date date = sdf.parse(dateText);
+            return date != null;
+        } catch (ParseException e) {
+            return false;
+        }
+    }
+
+    private boolean isEndDateAfterOrEqualStartDate(String startDate, String endDate) {
+        SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+        sdf.setLenient(false);
+
+        try {
+            Date start = sdf.parse(startDate);
+            Date end = sdf.parse(endDate);
+
+            return start != null && end != null && !end.before(start);
+        } catch (ParseException e) {
+            return false;
+        }
+    }
+
 }
