@@ -6,8 +6,10 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 import android.content.Intent;
-
 import androidx.room.Room;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -28,6 +30,8 @@ public class VacationDetailActivity extends AppCompatActivity {
     private Button buttonDelete;
     private Button buttonViewExcursions;
     private Button buttonShare;
+    private Button buttonStartAlert;
+    private Button buttonEndAlert;
 
 
     @Override
@@ -43,6 +47,8 @@ public class VacationDetailActivity extends AppCompatActivity {
         buttonDelete = findViewById(R.id.buttonDelete);
         buttonViewExcursions = findViewById(R.id.buttonViewExcursions);
         buttonShare = findViewById(R.id.buttonShare);
+        buttonStartAlert = findViewById(R.id.buttonStartAlert);
+        buttonEndAlert = findViewById(R.id.buttonEndAlert);
 
         int vacationId = getIntent().getIntExtra("vacationId", -1);
         String title = getIntent().getStringExtra("title");
@@ -158,6 +164,21 @@ public class VacationDetailActivity extends AppCompatActivity {
 
             startActivity(Intent.createChooser(shareIntent, "Share vacation details"));
         });
+
+        //alert button logic
+        buttonStartAlert.setOnClickListener(v -> {
+            String titleText = editTitle.getText().toString().trim();
+            String startDateText = editStartDate.getText().toString().trim();
+
+            scheduleAlert(startDateText, titleText + " is starting today", vacationId + 1000);
+        });
+
+        buttonEndAlert.setOnClickListener(v -> {
+            String titleText = editTitle.getText().toString().trim();
+            String endDateText = editEndDate.getText().toString().trim();
+
+            scheduleAlert(endDateText, titleText + " is ending today", vacationId + 2000);
+        });
     }
 
     private boolean isValidDate(String dateText) {
@@ -183,6 +204,36 @@ public class VacationDetailActivity extends AppCompatActivity {
             return start != null && end != null && !end.before(start);
         } catch (ParseException e) {
             return false;
+        }
+    }
+
+    //alarm helper
+    private void scheduleAlert(String dateText, String message, int requestCode) {
+        SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+        sdf.setLenient(false);
+
+        try {
+            Date alertDate = sdf.parse(dateText);
+            if (alertDate == null) return;
+
+            Intent intent = new Intent(VacationDetailActivity.this, MyReceiver.class);
+            intent.putExtra("message", message);
+
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                    VacationDetailActivity.this,
+                    requestCode,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+
+            AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (alarmManager != null) {
+                alarmManager.set(AlarmManager.RTC_WAKEUP, alertDate.getTime(), pendingIntent);
+                Toast.makeText(this, "Alert set", Toast.LENGTH_SHORT).show();
+            }
+
+        } catch (ParseException e) {
+            Toast.makeText(this, "Invalid date format. Use MM/dd/yyyy", Toast.LENGTH_LONG).show();
         }
     }
 

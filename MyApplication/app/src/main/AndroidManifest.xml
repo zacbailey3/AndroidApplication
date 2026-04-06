@@ -29,6 +29,8 @@
 
         <activity android:name=".ExcursionDetailActivity" />
 
+        <receiver android:name=".MyReceiver" android:exported="false" />
+
 
     </application>
 
